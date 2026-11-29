@@ -1,4 +1,4 @@
-import { CHAT_CONFIG } from './config.js';
+import { CHAT_CONFIG } from './config.js?v=29-2';
 import { createChatApi } from './api.js';
 import { createChatController } from './chat-controller.js';
 import { createChatUI } from './chat-ui.js';

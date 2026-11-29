@@ -2,7 +2,7 @@
 
 Interfaz y controlador de los pasos24–28 implementados y probados localmente, adaptados de la organización HTML/CSS/Bootstrap y módulos JavaScript de `webapp-automatizacion-ia` (práctica3.4). Se conserva su favicon y el nombre Asistente académico TIC. El contrato de3.4 no se reutiliza: la práctica3.5 necesita acciones, conversaciones y request_id.
 
-Con la configuración actual desactivada, Nueva conversación prepara un borrador local sin guardar y el Chat no llama al servicio. Al habilitar la configuración, la misma interfaz utiliza n8n para listar, crear, seleccionar y enviar. Conserva borradores por conversación solo en memoria, confirma la respuesta contra el historial guardado y ofrece Consultar estado tras un resultado incierto. Esta primera publicación contiene la interfaz con el servicio desactivado; la prueba remota y la activación de IA siguen pendientes.
+El servicio DEMO está habilitado con autorización del usuario. El Chat utiliza n8n para listar, crear, seleccionar y enviar. Conserva borradores por conversación solo en memoria, confirma la respuesta contra el historial guardado y ofrece Consultar estado tras un resultado incierto. La cuota del servicio es de50 preguntas nuevas por día UTC y la salida del modelo tiene un máximo de400 tokens. La aceptación remota está en curso.
 
 Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). Las rutas `../evidencias/`, `../frontend_checks/` y las referencias al backend/n8n describen el workspace de la práctica; esos archivos de verificación no se publican en este repositorio.
 
@@ -12,7 +12,7 @@ Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). 
 | --- | --- |
 | `index.html` | HTML5 semántico, aviso DEMO, áreas de historial/mensajes y formulario preparado |
 | `css/styles.css` | Diseño adaptable, contraste, foco de teclado y reducción de movimiento |
-| `js/config.js` | Configuración pública con conexión desactivada y endpoint vacío |
+| `js/config.js` | Configuración pública del Webhook n8n, sin claves de servidor |
 | `js/api.js` | Transporte Fetch/async-await hacia n8n, timeout y errores seguros, sin reintentos |
 | `js/app.js` | Entrada ES module, formularios, foco, borradores por chat y conexión del controlador con la vista |
 | `js/chat-controller.js` | CRUD, exclusión de doble envío, RID persistido antes de POST y recuperación sin generar de nuevo |
@@ -30,13 +30,13 @@ Desde esta carpeta:
 python -m http.server 8240 --bind 127.0.0.1
 ```
 
-Abre `http://127.0.0.1:8240/`. Los módulos necesitan un servidor HTTP; no abrir como `file://`. Detén el servidor con Ctrl+C al terminar. No se necesita instalar paquetes, cambiar AWS ni proporcionar contraseñas. La región del backend existente sigue siendo us-east-1.
+Abre `http://127.0.0.1:8240/` para revisar la estructura. Los módulos necesitan un servidor HTTP; no abrir como `file://`. El servicio real admite el origen de GitHub Pages: usa [la página publicada](https://metrasta214.github.io/pc35-chat/) para conversar. Las pruebas locales con API sintética están fuera de este repositorio. Detén el servidor con Ctrl+C al terminar. No se necesitan claves de servidor en el navegador.
 
 Un **módulo ES** separa responsabilidades mediante import/export. **Fetch** realiza solicitudes HTTP; **async/await** permite esperar sus respuestas sin bloquear la página. Bootstrap aporta estilos base y componentes de formulario; CSS propio organiza el espacio conversacional.
 
-## Conexión preparada
+## Conexión pública DEMO
 
-`CHAT_CONFIG.enabled=false` y `endpoint=''` bloquean el transporte hasta completar el despliegue del servicio y autorizar su activación pública. La URL pública será únicamente el Webhook n8n de la práctica; el navegador no necesita claves ni acceso directo a Lambda, MySQL u OpenAI. El controlador genera un UUID una sola vez por envío y guarda previamente solo conversation_id/request_id en `pc35.pending.v1`. La selección opcional se recuerda en `pc35.active.v1`; no se guardan preguntas ni respuestas en el navegador. Si falla el almacenamiento, se aborta antes del POST que podría generar una respuesta. El transporte no reintenta automáticamente.
+`CHAT_CONFIG.enabled=true` conecta exclusivamente con `https://alvaromm.app.n8n.cloud/webhook/pc35-chat-demo`. El navegador no necesita claves ni acceso directo a Lambda, MySQL u OpenAI. El controlador genera un UUID una sola vez por envío y guarda previamente solo conversation_id/request_id en `pc35.pending.v1`. La selección opcional se recuerda en `pc35.active.v1`; no se guardan preguntas ni respuestas en el navegador. Si falla el almacenamiento, se aborta antes del POST que podría generar una respuesta. El transporte no reintenta automáticamente. Para cerrar la demostración, despublicar el workflow n8n; el cliente también permite modo local con enabledfalse.
 
 Una respuesta completada se muestra únicamente después de contrastar su ID, texto, rol, estado y fecha UTC con el historial recuperado. Un timeout conserva el RID y permite consultar el estado; un GET404 incierto no autoriza generar de nuevo. La cuota previa a insertar se distingue de un fallo429 del proveedor. Los mensajes, títulos y errores se presentan como texto.
 
@@ -50,7 +50,7 @@ Las conversaciones DEMO son públicas y compartidas; la página no pide login ni
 4. **28:** enviar turnos y recuperar estado con el mismo request_id tras incertidumbre.
 5. **29–30:** publicar en GitHub Pages y probar conversaciones completas.
 
-Esta publicación estática no acredita CRUD remoto, generación desde Pages ni CORS del servicio. Las respuestas reales guardadas en el paso23 se conservan en RDS; la conexión normal permanece desactivada hasta completar la verificación remota.
+La publicación inicial se comprobó con el servicio desactivado. El29nov2026 se autorizó su activación después de desplegar la cuota y WSS. Las pruebas reales desde Pages se registran aparte de los ejemplos sintéticos; no presentar esos ejemplos como respuestas OpenAI ni escrituras RDS.
 
 ## Comprobación del paso 24
 

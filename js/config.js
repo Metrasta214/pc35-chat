@@ -1,6 +1,6 @@
-// Public configuration only. Connection stays closed during the structure milestone.
+// Public DEMO configuration. Server secrets stay in n8n and Lambda.
 export const CHAT_CONFIG = Object.freeze({
-  enabled: false,
-  endpoint: '',
+  enabled: true,
+  endpoint: 'https://alvaromm.app.n8n.cloud/webhook/pc35-chat-demo',
   timeoutMs: 100000,
 });
