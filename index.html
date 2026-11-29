@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chat académico DEMO con conversaciones compartidas y datos ficticios. Práctica 3.5 del TecNM campus Pachuca.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://alvaromm.app.n8n.cloud; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#143f41">
+  <title>Chat contextual · Asistente académico TIC</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/vendor/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./js/app.js?v=26-28"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="institution-bar"><p class="mb-0"><strong>TecNM campus Pachuca</strong><span>Inteligencia Artificial aplicada a las TIC</span></p><span class="practice-label">Práctica 3.5</span></header>
+  <div class="app-layout">
+    <aside id="chat-sidebar" class="sidebar" aria-labelledby="conversations-heading">
+      <a class="app-brand" href="./" aria-label="Asistente académico TIC, inicio"><img src="./assets/favicon.svg" width="42" height="42" alt=""><span>Asistente académico<strong>TIC</strong></span></a>
+      <div class="sidebar-heading"><h2 id="conversations-heading">Conversaciones</h2></div>
+      <button class="btn new-conversation" id="new-conversation" type="button" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva conversación</button>
+      <nav aria-label="Conversaciones guardadas" class="conversation-nav"><ul id="conversation-list" class="conversation-list"></ul><p id="history-empty" class="history-placeholder">El historial se cargará al conectar el servicio.</p></nav>
+      <div class="sidebar-bottom"><button class="btn about-button" id="about-open" type="button" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1" stroke-linecap="round"/></svg>Acerca de esta demo</button><p class="sidebar-caption">Aprende una idea.<br>Conecta la siguiente.</p></div>
+    </aside>
+    <main id="contenido" class="chat-main" tabindex="-1">
+      <div class="chat-toolbar">
+        <button class="btn history-toggle" id="history-toggle" type="button" aria-controls="chat-sidebar" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Conversaciones</span></button>
+        <div class="conversation-heading"><h1 id="conversation-title">Chat con contexto</h1><p id="conversation-subtitle">Prepara una conversación por tema.</p></div>
+        <p class="connection-status mb-0" id="connection-status" role="status" aria-live="polite" aria-atomic="true">Sin conectar</p>
+      </div>
+      <aside class="demo-notice" aria-label="Aviso de demostración"><span class="demo-label">MODO DEMO</span><p>Conversaciones públicas y compartidas. Usa únicamente datos ficticios.</p></aside>
+      <div class="error-banner" id="error-banner" role="alert" tabindex="-1" hidden><p id="error-message"></p><button class="btn error-dismiss" id="error-dismiss" type="button" aria-label="Cerrar aviso">Cerrar</button></div>
+      <div class="pending-notice" id="pending-notice" hidden><p id="pending-description">Hay una pregunta pendiente. Consulta su estado antes de enviar otra.</p><button class="btn recover-button" id="recover-request" type="button" aria-describedby="pending-description">Consultar estado</button></div>
+      <section class="conversation-space" id="conversation-space" aria-label="Mensajes de la conversación" tabindex="0">
+        <div id="empty-state" class="welcome-state">
+          <span class="welcome-symbol" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 5h20v17H15l-7 5v-5H6V5Z" stroke-linejoin="round"/><path d="M11 11h10M11 16h7" stroke-linecap="round"/></svg></span>
+          <h2 id="empty-heading">¿Qué quieres aprender hoy?</h2><p class="welcome-copy" id="empty-description">Elige un tema para preparar una conversación y conectar tus ideas.</p>
+          <div class="topic-preview" aria-label="Preparar una conversación por tema"><button class="btn topic-choice" type="button" data-topic="1">Inteligencia artificial</button><button class="btn topic-choice" type="button" data-topic="2">Redes</button><button class="btn topic-choice" type="button" data-topic="3">Programación</button><button class="btn topic-choice" type="button" data-topic="4">Bases de datos</button><button class="btn topic-choice" type="button" data-topic="5">IoT</button></div>
+          <p class="preview-note" id="connection-hint">Vista local. Los borradores todavía no se guardan en el servicio.</p>
+        </div>
+        <div id="message-list" class="message-list" role="log" aria-label="Historial de mensajes" aria-live="polite" aria-relevant="additions" aria-busy="false" hidden></div>
+        <div id="loading-status" class="loading-status" role="status" aria-live="polite" aria-atomic="true" hidden><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span id="loading-label">Cargando conversación…</span></div>
+      </section>
+      <section class="composer-area" aria-labelledby="question-label">
+        <form id="question-form" novalidate>
+          <div class="composer-options"><p class="draft-status mb-0" id="draft-status">Prepara un borrador para empezar.</p><div><label for="integration">Integración</label><select class="form-select" id="integration" name="integracion"><option value="nativo">OpenAI nativo</option><option value="http">Responses API</option></select></div></div>
+          <fieldset id="composer-fields" disabled><label id="question-label" class="form-label" for="question">Tu pregunta</label><div class="composer-box"><textarea id="question" class="form-control" name="pregunta" rows="2" maxlength="4000" placeholder="¿Qué te gustaría comprender hoy?" aria-describedby="question-hint question-error connection-hint"></textarea><div class="composer-bottom"><span id="question-hint"><span id="question-count">0</span> / 2000 caracteres</span><button class="btn send-button" id="send-question" type="submit" disabled>Enviar</button></div></div><p id="question-error" class="field-error" role="alert" hidden></p></fieldset>
+          <p class="service-note" id="service-note">El envío se habilitará al conectar el servicio. Puedes preparar tu borrador.</p>
+        </form><p class="composer-caption">El asistente puede cometer errores. Contrasta lo aprendido con tus fuentes de clase.</p>
+      </section>
+      <footer class="workspace-footer"><span>Chat contextual</span><span>Laboratorio académico</span></footer>
+    </main>
+  </div>
+  <dialog class="about-dialog new-dialog" id="new-dialog" aria-labelledby="new-title" aria-describedby="new-description">
+    <div class="dialog-heading"><span class="demo-label">NUEVA CONVERSACIÓN</span><button class="btn dialog-close" id="new-close" type="button" aria-label="Cerrar nueva conversación"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <h2 id="new-title">Un tema para empezar.</h2><p id="new-description">Prepara un borrador local con datos ficticios. La pregunta que ya hayas escrito se conservará.</p>
+    <form id="new-form" novalidate><div id="new-error" class="field-error" role="alert" tabindex="-1" hidden></div><div class="mb-3"><label class="form-label" for="new-topic">Tema</label><select class="form-select" id="new-topic" name="tema_id" required aria-describedby="new-error"><option value="">Selecciona un tema</option><option value="1">Inteligencia artificial</option><option value="2">Redes</option><option value="3">Programación</option><option value="4">Bases de datos</option><option value="5">IoT</option></select></div><div class="mb-3"><label class="form-label" for="new-name">Título <span class="optional-label">(opcional)</span></label><input class="form-control" id="new-name" name="titulo" maxlength="360" autocomplete="off" placeholder="Por ejemplo: Conceptos de redes" aria-describedby="new-name-hint new-error"><p class="form-hint" id="new-name-hint">Hasta 180 caracteres. Si lo dejas vacío, se usará el tema.</p></div><button class="btn understood-button" type="submit">Preparar borrador</button></form>
+  </dialog>
+  <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title" aria-describedby="about-description"><div class="dialog-heading"><span class="demo-label">MODO DEMO</span><button class="btn dialog-close" id="about-close" type="button" aria-label="Cerrar información"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2 id="about-title">Un laboratorio para aprender.</h2><p id="about-description">Este Chat forma parte de la práctica 3.5. Las conversaciones de la demostración se comparten entre visitantes y no requieren una cuenta.</p><p>Utiliza nombres, preguntas y ejemplos ficticios. Evita información personal o privada.</p><p class="dialog-note">En esta etapa puedes preparar un borrador local. La conexión y el guardado se incorporan en los siguientes pasos.</p><button class="btn understood-button" id="about-understood" type="button">Entendido</button></dialog>
+  <noscript><div class="noscript-notice">Activa JavaScript para utilizar el Chat. Esta vista no realiza consultas sin JavaScript.</div></noscript>
+</body>
+</html>
