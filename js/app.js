@@ -164,7 +164,8 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       const nearEnd = space.scrollHeight - space.scrollTop - space.clientHeight < 100;
       ui.renderMessages(state.messages);
       renderedMessages = state.messages;
-      if (nearEnd) space.scrollTop = space.scrollHeight;
+      if (state.messages.length === 0) space.scrollTop = 0;
+      else if (nearEnd) space.scrollTop = space.scrollHeight;
     }
     const active = state.conversations.find((item) => item.id === state.activeId);
     if (active) {
@@ -250,6 +251,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     newDialog.close();
     if (mobile.matches) setSidebar(false);
     question.focus();
+    find('#conversation-space').scrollTop = 0;
   });
 
   question.addEventListener('input', () => { updateCount(); saveDraft(); validateQuestion({ announce: false }); setControls(lastState); });
