@@ -328,3 +328,19 @@ button:disabled { cursor: not-allowed; }
  .send-button { padding-inline: .9rem; }
  .workspace-footer { flex-direction: column; padding: .4rem 1rem; line-height: 1.4; font-size: .625rem; }
 }
+
+/* Código del asistente: sangría intacta, copia y desplazamiento propio. */
+.message-content--formatted { white-space: normal; min-width: 0; }
+.message-prose { margin: 0 0 .9rem; white-space: pre-wrap; line-height: 1.65; }
+.message-prose:last-child { margin-bottom: 0; }
+.inline-code { padding: .1rem .3rem; border: 1px solid var(--line); border-radius: .25rem; background: #f6f8fb; color: var(--ink); font-size: .9em; overflow-wrap: anywhere; }
+.code-block { min-width: 0; max-width: 100%; margin: .9rem 0; border: 1px solid var(--line-strong); border-radius: .625rem; overflow: hidden; }
+.code-block:first-child { margin-top: 0; }
+.code-block:last-child { margin-bottom: 0; }
+.code-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .15rem .7rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.code-language { font-size: .75rem; font-weight: 600; color: var(--muted); }
+.copy-code { min-height: 44px; padding: .35rem .55rem; color: var(--accent); font-size: .75rem; }
+.copy-code:hover { color: var(--accent-hover); background: var(--accent-soft); }
+.code-pre { max-width: 100%; margin: 0; padding: 1rem; overflow-x: auto; overscroll-behavior-x: contain; background: #f8fafc; color: var(--ink); white-space: pre; overflow-wrap: normal; word-break: normal; tab-size: 4; font: .8125rem/1.7 Consolas, 'Cascadia Code', 'Courier New', monospace; }
+.code-pre:focus-visible { outline-offset: -3px; }
+.message { min-width: 0; }

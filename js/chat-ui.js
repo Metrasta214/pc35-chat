@@ -1,3 +1,4 @@
+import { renderAssistantContent } from "./message-format.js";
 import { formatLocalDate, isUuid, sortConversations, sortMessages } from "./format.js";
 
 const TOPICS = Object.freeze({
@@ -132,7 +133,7 @@ export function createChatUI(root = document, { onSelect = () => {}, onDelete = 
         time,
         element("span", "message-state", STATES[item.estado]),
       );
-      article.append(meta, element("pre", "message-content", item.contenido));
+      article.append(meta, item.rol === "assistant" ? renderAssistantContent(doc, item.contenido) : element("pre", "message-content", item.contenido));
       fragment.append(article);
     }
     messages.replaceChildren(fragment);

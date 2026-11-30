@@ -1,7 +1,7 @@
 import { CHAT_CONFIG } from './config.js?v=29-2';
 import { createChatApi } from './api.js?v=44';
 import { createChatController } from './chat-controller.js?v=44';
-import { createChatUI } from './chat-ui.js?v=44';
+import { createChatUI } from './chat-ui.js?v=47';
 import { countCharacters } from './format.js';
 
 // Construction is inert. A disabled page never calls request() or creates a RID.
