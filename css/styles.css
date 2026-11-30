@@ -1,21 +1,21 @@
 /* Chat contextual · TecNM Pachuca
-   Diseño institucional: azul tinta, superficies limpias, un solo acento.
+   Superficies blancas; azul reservado a los controles y al icono de mensaje.
    Sin fuentes externas (la CSP solo permite 'self'). */
 
 :root {
   color-scheme: light;
   --ink: #14202e;
   --muted: #566274;
-  --paper: #f2f5f9;
+  --paper: #ffffff;
   --surface: #ffffff;
   --line: #dbe2ea;
   --line-strong: #c3ccd8;
-  --navy: #12233b;
-  --navy-hover: #1b3250;
-  --navy-active: #223d60;
-  --navy-line: #2b4466;
-  --navy-text: #e8eef6;
-  --navy-muted: #a9b8cc;
+  --navy: #ffffff;
+  --navy-hover: #f0f5fc;
+  --navy-active: #e6eef9;
+  --navy-line: #dbe2ea;
+  --navy-text: #14202e;
+  --navy-muted: #566274;
   --accent: #2358a6;
   --accent-hover: #1b4685;
   --accent-soft: #e6eef9;
@@ -56,10 +56,10 @@ button:disabled { cursor: not-allowed; }
 /* Barra institucional */
 .institution-bar {
   flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: .25rem 1.5rem; padding: .6rem 1.75rem; background: var(--navy); color: var(--navy-text); font-size: .8125rem;
+  gap: .25rem 1.5rem; padding: .6rem 1.75rem; background: var(--navy); color: var(--navy-text); border-bottom: 1px solid var(--line); font-size: .8125rem;
 }
 .institution-bar p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; margin: 0; }
-.institution-bar strong { font-weight: 650; color: #fff; }
+.institution-bar strong { font-weight: 650; color: var(--ink); }
 .institution-bar p span { color: var(--navy-muted); }
 .practice-label {
   white-space: nowrap; padding: .1rem .6rem; border: 1px solid var(--navy-line); border-radius: 2rem;
@@ -72,12 +72,12 @@ button:disabled { cursor: not-allowed; }
 /* Barra lateral */
 .sidebar {
   display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 1.5rem 1rem 1rem;
-  background: var(--navy); color: var(--navy-text); border-top: 1px solid var(--navy-line);
+  background: var(--navy); color: var(--navy-text); border-top: 1px solid var(--navy-line); border-right: 1px solid var(--line);
 }
 .app-brand { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.75rem; padding: 0 .25rem; color: inherit; text-decoration: none; }
 .app-brand img { flex-shrink: 0; width: 40px; height: 40px; }
 .app-brand > span { font-size: .8125rem; line-height: 1.35; color: var(--navy-muted); }
-.app-brand strong { display: block; color: #fff; font-size: 1.25rem; font-weight: 700; letter-spacing: .04em; }
+.app-brand strong { display: block; color: var(--ink); font-size: 1.25rem; font-weight: 700; letter-spacing: .04em; }
 .sidebar-heading h2 { margin: 0 0 .75rem; padding: 0 .25rem; color: var(--navy-muted); font-size: .8125rem; font-weight: 600; }
 .new-conversation {
   flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%;
@@ -96,9 +96,9 @@ button:disabled { cursor: not-allowed; }
   background: transparent; color: var(--navy-text); text-align: left; transition: background-color .15s;
 }
 .conversation-button:hover { background: var(--navy-hover); }
-.conversation-button.is-active { background: var(--navy-active); }
+.conversation-button.is-active { background: var(--navy-active); color: var(--accent); }
 .conversation-button.is-active::before {
-  content: ""; position: absolute; left: 0; top: .7rem; bottom: .7rem; width: 3px; border-radius: 2px; background: #6fa3ec;
+  content: ""; position: absolute; left: 0; top: .7rem; bottom: .7rem; width: 3px; border-radius: 2px; background: var(--accent);
 }
 .conversation-button:disabled { opacity: .6; cursor: wait; }
 .conversation-title { display: block; margin-bottom: .2rem; font-size: .9375rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -111,7 +111,7 @@ button:disabled { cursor: not-allowed; }
   display: flex; align-items: center; gap: .6rem; width: 100%; padding-inline: .5rem; justify-content: flex-start;
   color: var(--navy-text); font-size: .875rem; font-weight: 500;
 }
-.about-button:hover { color: #fff; background: var(--navy-hover); }
+.about-button:hover { color: var(--accent); background: var(--navy-hover); }
 .sidebar-caption { margin: .5rem .5rem 0; color: var(--navy-muted); font-size: .8125rem; line-height: 1.6; }
 
 /* Área principal */
@@ -136,11 +136,11 @@ button:disabled { cursor: not-allowed; }
 
 .demo-notice {
   flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem;
-  margin: .9rem 2rem 0; padding: .55rem .85rem; border: 1px solid var(--accent-line); border-radius: var(--radius);
-  background: var(--accent-soft);
+  margin: .9rem 2rem 0; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
 }
-.demo-label { flex-shrink: 0; color: var(--accent); font-size: .8125rem; font-weight: 700; }
-.demo-notice p { margin: 0; color: #2c4469; font-size: .875rem; }
+.demo-label { flex-shrink: 0; color: var(--muted); font-size: .8125rem; font-weight: 700; }
+.demo-notice p { margin: 0; color: var(--muted); font-size: .875rem; }
 
 .error-banner {
   flex-shrink: 0; display: flex; align-items: center; gap: .75rem; margin: .75rem 2rem 0; padding: .65rem .9rem;
@@ -166,7 +166,7 @@ button:disabled { cursor: not-allowed; }
 .welcome-state { width: min(100%, 640px); margin: auto; padding: .5rem 0; text-align: left; }
 .welcome-symbol {
   display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin-bottom: 1.25rem;
-  border-radius: .875rem; background: var(--accent-soft); color: var(--accent);
+  border-radius: .875rem; background: var(--surface); color: var(--accent);
 }
 .welcome-state h2 {
   max-width: 18ch; margin: 0 0 .85rem; color: var(--ink); font: 700 clamp(1.9rem, 3.4vw, 2.75rem)/1.1 var(--font);
@@ -186,7 +186,7 @@ button:disabled { cursor: not-allowed; }
   max-width: 88%; margin-bottom: 1rem; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .875rem; box-shadow: var(--shadow);
 }
 .message--assistant { margin-right: auto; background: var(--surface); border-top-left-radius: .25rem; }
-.message--user { margin-left: auto; background: var(--accent-soft); border-color: var(--accent-line); border-top-right-radius: .25rem; }
+.message--user { margin-left: auto; background: var(--surface); border-color: var(--line-strong); border-top-right-radius: .25rem; }
 .message-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: .4rem; color: var(--muted); font-size: .75rem; }
 .message-author { color: var(--ink); font-size: .8125rem; font-weight: 700; }
 .message-time { font-variant-numeric: tabular-nums; }
@@ -237,7 +237,7 @@ button:disabled { cursor: not-allowed; }
 .dialog-close:hover { color: var(--ink); background: var(--paper); }
 .about-dialog h2 { margin-bottom: .75rem; font: 700 1.5rem/1.25 var(--font); letter-spacing: -.02em; }
 .about-dialog p { color: var(--muted); font-size: .9375rem; }
-.about-dialog .dialog-note { margin: 1.25rem 0; padding: .75rem .9rem; border: 1px solid var(--accent-line); border-radius: .5rem; background: var(--accent-soft); color: #2c4469; font-size: .875rem; }
+.about-dialog .dialog-note { margin: 1.25rem 0; padding: .75rem .9rem; border: 1px solid var(--accent-line); border-radius: .5rem; background: var(--surface); color: var(--muted); font-size: .875rem; }
 .understood-button { width: 100%; margin-top: .25rem; }
 .new-dialog .form-label { font-size: .875rem; font-weight: 600; }
 .new-dialog .form-control, .new-dialog .form-select { min-height: 44px; border-color: var(--line-strong); background-color: var(--surface); }
@@ -255,7 +255,7 @@ button:disabled { cursor: not-allowed; }
   .institution-bar { padding: .45rem 1rem; font-size: .75rem; }
   .institution-bar p span { display: none; }
   .app-layout { display: flex; flex-direction: column; position: relative; }
-  .sidebar { flex-shrink: 0; max-height: 42dvh; padding: 1rem; overflow-y: auto; }
+  .sidebar { flex-shrink: 0; max-height: 42dvh; padding: 1rem; overflow-y: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .app-brand, .sidebar-heading, .sidebar-caption { display: none; }
   .conversation-nav { margin-top: .75rem; }
   .history-placeholder { padding-block: .5rem; }
