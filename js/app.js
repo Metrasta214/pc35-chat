@@ -1,7 +1,7 @@
 import { CHAT_CONFIG } from './config.js?v=29-2';
-import { createChatApi } from './api.js';
-import { createChatController } from './chat-controller.js';
-import { createChatUI } from './chat-ui.js';
+import { createChatApi } from './api.js?v=44';
+import { createChatController } from './chat-controller.js?v=44';
+import { createChatUI } from './chat-ui.js?v=44';
 import { countCharacters } from './format.js';
 
 // Construction is inert. A disabled page never calls request() or creates a RID.
@@ -82,7 +82,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     sendButton.disabled = !enabled || fields.disabled || !questionIsValid() ||
       Boolean(state?.pending) || active?.estado === 'archivada';
     newButton.disabled = busy;
-    for (const button of root.querySelectorAll('[data-topic], .conversation-button')) button.disabled = busy;
+    for (const button of root.querySelectorAll('[data-topic], .conversation-button, .delete-conversation')) button.disabled = busy;
     for (const element of [newSubmit, newTopic, newName, find('#new-close')]) element.disabled = busy;
     recoverButton.disabled = busy || !state?.pending;
     pendingNotice.hidden = !state?.pending;
@@ -122,7 +122,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
         .find((button) => button.dataset.conversationId === id)?.focus();
       if (!success) announceFailure();
     }
-  } });
+  }, onDelete: (id) => openDelete(id) });
 
   function render(state) {
     lastState = state;
@@ -169,7 +169,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     }
     const active = state.conversations.find((item) => item.id === state.activeId);
     if (active) {
-      ui.setConversation(active.titulo, `${topics.get(active.tema_id)} · Conversación DEMO compartida`);
+      ui.setConversation(active.titulo, `${topics.get(active.tema_id)} · Conversación de este navegador`);
       find('#empty-heading').textContent = 'Empieza por una pregunta.';
       find('#empty-description').textContent = `El historial de ${topics.get(active.tema_id)} está listo. Escribe una pregunta con datos ficticios.`;
     } else ui.setConversation('Chat con contexto', 'Crea una conversación por tema para empezar.');
@@ -254,6 +254,36 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     find('#conversation-space').scrollTop = 0;
   });
 
+  let deletingId = null;
+  const deleteDialog = find('#delete-dialog');
+  function openDelete(id) {
+    if (controller.state.busy) return;
+    const row = controller.state.conversations.find(item => item.id === id);
+    if (!row) return;
+    deletingId = id;
+    find('#delete-name').textContent = row.titulo;
+    deleteDialog.showModal();
+  }
+  find('#delete-cancel').addEventListener('click', () => deleteDialog.close());
+  deleteDialog.addEventListener('cancel', event => { if (controller.state.busy) event.preventDefault(); });
+  find('#delete-confirm').addEventListener('click', async () => {
+    if (controller.state.busy || !deletingId) return;
+    const id = deletingId;
+    find('#delete-confirm').disabled = true;
+    find('#delete-cancel').disabled = true;
+    const success = await controller.archive(id);
+    find('#delete-confirm').disabled = false;
+    find('#delete-cancel').disabled = false;
+    if (success) {
+      drafts.delete(id); submitted.delete(id); knownPending.delete(id);
+      deleteDialog.close();
+      newButton.focus();
+    } else {
+      deleteDialog.close();
+      announceFailure();
+    }
+  });
+
   question.addEventListener('input', () => { updateCount(); saveDraft(); validateQuestion({ announce: false }); setControls(lastState); });
   question.addEventListener('blur', () => validateQuestion());
   integration.addEventListener('change', () => saveDraft());
@@ -294,9 +324,9 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
 
   if (enabled) {
     newSubmit.textContent = 'Crear conversación';
-    find('#new-description').textContent = 'Crea una conversación compartida con datos ficticios. Cada conversación conserva su propio borrador en esta vista.';
+    find('#new-description').textContent = 'Crea una conversación para este navegador con datos ficticios. Cada conversación conserva su propio borrador en esta vista.';
     find('#service-note').textContent = 'La respuesta aparecerá después de confirmar su guardado en el servicio.';
-    find('#connection-hint').textContent = 'Conversaciones guardadas en el servicio DEMO. Los borradores se pierden al cerrar o recargar esta vista.';
+    find('#connection-hint').textContent = 'El historial se vincula a una cookie de este navegador durante 14 días. Si la borras, perderás el acceso.';
     find('#about-dialog .dialog-note').textContent = 'Las preguntas se envían al servicio de la práctica. Si no se confirma una respuesta, consulta su estado antes de repetirla.';
   } else {
     ui.setConnectionStatus('Sin conectar');

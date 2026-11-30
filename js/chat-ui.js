@@ -24,7 +24,7 @@ function topic(item) {
   throw new TypeError("El tema de una conversación no es válido.");
 }
 
-export function createChatUI(root = document, { onSelect = () => {} } = {}) {
+export function createChatUI(root = document, { onSelect = () => {}, onDelete = () => {} } = {}) {
   if (!root || typeof root.querySelector !== "function" || typeof onSelect !== "function") {
     throw new TypeError("La configuración de la interfaz no es válida.");
   }
@@ -94,6 +94,12 @@ export function createChatUI(root = document, { onSelect = () => {} } = {}) {
       button.append(meta);
       button.addEventListener("click", () => onSelect(selectedId));
       item.append(button);
+      const remove = element("button", "btn delete-conversation", "×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Borrar conversación: " + row.title);
+      remove.title = "Borrar conversación";
+      remove.addEventListener("click", () => onDelete(selectedId));
+      item.append(remove);
       fragment.append(item);
     }
     conversations.replaceChildren(fragment);

@@ -1,4 +1,4 @@
-import { ApiError } from "./api.js";
+import { ApiError } from "./api.js?v=44";
 import { countCharacters, isUuid, sortConversations, sortMessages } from "./format.js";
 
 const PENDING_KEY = "pc35.pending.v1";
@@ -323,6 +323,20 @@ export function createChatController({ api, onState = () => {}, storage, uuid } 
     });
   }
 
+  async function archive(id) {
+    return run("Borrando conversación…", async () => {
+      if (!isUuid(id) || !state.conversations.some(row => row.id === id)) throw new ControllerError("INVALID_SELECTION");
+      if (pendingByChat.has(id)) throw new ControllerError("PENDING");
+      const body = await api.request({ accion: "eliminar_conversacion", conversation_id: id });
+      if (body?.ok !== true || body.conversation_id !== id || body.estado !== "archivada") invalid();
+      const rows = state.conversations.filter(row => row.id !== id);
+      const wasActive = state.activeId === id;
+      publish({ conversations: rows, ...(wasActive ? { activeId: null, messages: EMPTY } : {}), connected: true });
+      if (wasActive && rows[0]) await activate(rows[0].id);
+      return true;
+    });
+  }
+
   async function send({ pregunta, integracion } = {}) {
     return run("Enviando pregunta…", async () => {
       const current = state.conversations.find((row) => row.id === state.activeId);
@@ -361,7 +375,7 @@ export function createChatController({ api, onState = () => {}, storage, uuid } 
   }
 
   return Object.freeze({
-    init, select, create, send, recover,
+    init, select, create, archive, send, recover,
     snapshot: () => state,
     get state() { return state; },
   });

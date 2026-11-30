@@ -2,7 +2,7 @@
 
 Interfaz y controlador de los pasos24–28 implementados y probados localmente, adaptados de la organización HTML/CSS/Bootstrap y módulos JavaScript de `webapp-automatizacion-ia` (práctica3.4). Se conserva su favicon y el nombre Asistente académico TIC. El contrato de3.4 no se reutiliza: la práctica3.5 necesita acciones, conversaciones y request_id.
 
-El servicio DEMO está habilitado con autorización del usuario. El Chat utiliza n8n para listar, crear, seleccionar y enviar. Conserva borradores por conversación solo en memoria, confirma la respuesta contra el historial guardado y ofrece Consultar estado tras un resultado incierto. La cuota del servicio es de50 preguntas nuevas por día UTC y la salida del modelo tiene un máximo de400 tokens. La aceptación remota está en curso.
+El servicio DEMO está habilitado con autorización del usuario. El Chat utiliza n8n para listar, crear, seleccionar y enviar. Conserva borradores por conversación solo en memoria, confirma la respuesta contra el historial guardado y ofrece Consultar estado tras un resultado incierto. La cuota del servicio es de50 preguntas nuevas por día UTC y la salida del modelo tiene un máximo de400 tokens. La separación real entre dos capacidades y el archivado se verificaron en la actualización44.
 
 Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). Las rutas `../evidencias/`, `../frontend_checks/` y las referencias al backend/n8n describen el workspace de la práctica; esos archivos de verificación no se publican en este repositorio.
 
@@ -12,6 +12,7 @@ Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). 
 | --- | --- |
 | `index.html` | HTML5 semántico, aviso DEMO, áreas de historial/mensajes y formulario preparado |
 | `css/styles.css` | Diseño adaptable, contraste, foco de teclado y reducción de movimiento |
+| `js/browser-identity.js` | Cookie de acceso anónimo por navegador |
 | `js/config.js` | Configuración pública del Webhook n8n, sin claves de servidor |
 | `js/api.js` | Transporte Fetch/async-await hacia n8n, timeout y errores seguros, sin reintentos |
 | `js/app.js` | Entrada ES module, formularios, foco, borradores por chat y conexión del controlador con la vista |
@@ -40,7 +41,9 @@ Un **módulo ES** separa responsabilidades mediante import/export. **Fetch** rea
 
 Una respuesta completada se muestra únicamente después de contrastar su ID, texto, rol, estado y fecha UTC con el historial recuperado. Un timeout conserva el RID y permite consultar el estado; un GET404 incierto no autoriza generar de nuevo. La cuota previa a insertar se distingue de un fallo429 del proveedor. Los mensajes, títulos y errores se presentan como texto.
 
-Las conversaciones DEMO son públicas y compartidas; la página no pide login ni representa privacidad entre visitantes. Se permiten únicamente datos ficticios.
+El historial nuevo se separa por navegador mediante la cookie `pc35_browser_v1` (256 bits aleatorios, Secure, SameSite=Strict, Path=/pc35-chat/, 14 días). La cookie permite acceder al historial sin login: compartirla equivale a compartir ese acceso. Al borrarla, expirar o cambiar de navegador se pierde el acceso; no existe recuperación entre dispositivos. El servidor guarda solo su SHA-256 en el catálogo de usuarios, valida propietario en lectura, turnos y archivado, y excluye estos chats del listado y detalle del Monitor público. Sus estadísticas siguen siendo agregadas. Los chats antiguos DEMO101 no se asignan automáticamente a un visitante. Se permiten únicamente datos ficticios.
+
+Cada conversación tiene un control Borrar y un diálogo de confirmación. La acción realiza un archivado (`estado=archivada`) y la quita del historial; no destruye los mensajes SQL. Se rechaza mientras haya una pregunta pendiente. Adenda solicitada por el usuario: Webhook `eliminar_conversacion` y ruta interna protegida `DELETE /conversations/{id}`. El cuerpo exitoso de `/complete` y su limitación para errores OpenAI se conservan. Las ejecuciones nuevas de n8n no se guardan para evitar retener la capacidad del navegador.
 
 ## Desarrollo por etapas
 

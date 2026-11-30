@@ -287,3 +287,11 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+/* Respuestas del asistente: marcador azul solicitado. */
+.message--assistant { position: relative; border-left: 3px solid var(--accent); border-top-left-radius: .25rem; border-bottom-left-radius: .25rem; }
+.conversation-item { position: relative; }
+.conversation-button { padding-right: 3rem; }
+.delete-conversation { position: absolute; right: .15rem; top: .5rem; width: 44px; height: 44px; padding: 0; font-size: 1.5rem; color: var(--muted); }
+.delete-conversation:hover { background: var(--accent-soft); color: var(--accent); }
+.delete-actions { display: flex; gap: .75rem; justify-content: flex-end; }
+.delete-actions .understood-button { width: auto; margin: 0; }

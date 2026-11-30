@@ -10,8 +10,8 @@
   <title>Chat contextual · Asistente académico TIC</title>
   <link rel="icon" href="./assets/favicon.svg?v=43" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX">
-  <link rel="stylesheet" href="./css/styles.css?v=43-blanco">
-  <script type="module" src="./js/app.js?v=29-2"></script>
+  <link rel="stylesheet" href="./css/styles.css?v=44-usuarios">
+  <script type="module" src="./js/app.js?v=44-usuarios"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -30,7 +30,7 @@
         <div class="conversation-heading"><h1 id="conversation-title">Chat con contexto</h1><p id="conversation-subtitle">Prepara una conversación por tema.</p></div>
         <p class="connection-status mb-0" id="connection-status" role="status" aria-live="polite" aria-atomic="true">Sin conectar</p>
       </div>
-      <aside class="demo-notice" aria-label="Aviso de demostración"><span class="demo-label">MODO DEMO</span><p>Conversaciones públicas y compartidas. Usa únicamente datos ficticios.</p></aside>
+      <aside class="demo-notice" aria-label="Aviso de demostración"><span class="demo-label">MODO DEMO</span><p>Historial de este navegador. Usa únicamente datos ficticios.</p></aside>
       <div class="error-banner" id="error-banner" role="alert" tabindex="-1" hidden><p id="error-message"></p><button class="btn error-dismiss" id="error-dismiss" type="button" aria-label="Cerrar aviso">Cerrar</button></div>
       <div class="pending-notice" id="pending-notice" hidden><p id="pending-description">Hay una pregunta pendiente. Consulta su estado antes de enviar otra.</p><button class="btn recover-button" id="recover-request" type="button" aria-describedby="pending-description">Consultar estado</button></div>
       <section class="conversation-space" id="conversation-space" aria-label="Mensajes de la conversación" tabindex="0">
@@ -58,7 +58,12 @@
     <h2 id="new-title">Un tema para empezar.</h2><p id="new-description">Prepara un borrador local con datos ficticios. La pregunta que ya hayas escrito se conservará.</p>
     <form id="new-form" novalidate><div id="new-error" class="field-error" role="alert" tabindex="-1" hidden></div><div class="mb-3"><label class="form-label" for="new-topic">Tema</label><select class="form-select" id="new-topic" name="tema_id" required aria-describedby="new-error"><option value="">Selecciona un tema</option><option value="1">Inteligencia artificial</option><option value="2">Redes</option><option value="3">Programación</option><option value="4">Bases de datos</option><option value="5">IoT</option></select></div><div class="mb-3"><label class="form-label" for="new-name">Título <span class="optional-label">(opcional)</span></label><input class="form-control" id="new-name" name="titulo" maxlength="360" autocomplete="off" placeholder="Por ejemplo: Conceptos de redes" aria-describedby="new-name-hint new-error"><p class="form-hint" id="new-name-hint">Hasta 180 caracteres. Si lo dejas vacío, se usará el tema.</p></div><button class="btn understood-button" type="submit">Preparar borrador</button></form>
   </dialog>
-  <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title" aria-describedby="about-description"><div class="dialog-heading"><span class="demo-label">MODO DEMO</span><button class="btn dialog-close" id="about-close" type="button" aria-label="Cerrar información"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2 id="about-title">Un laboratorio para aprender.</h2><p id="about-description">Este Chat forma parte de la práctica 3.5. Las conversaciones de la demostración se comparten entre visitantes y no requieren una cuenta.</p><p>Utiliza nombres, preguntas y ejemplos ficticios. Evita información personal o privada.</p><p class="dialog-note">En esta etapa puedes preparar un borrador local. La conexión y el guardado se incorporan en los siguientes pasos.</p><button class="btn understood-button" id="about-understood" type="button">Entendido</button></dialog>
+  <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title" aria-describedby="about-description"><div class="dialog-heading"><span class="demo-label">MODO DEMO</span><button class="btn dialog-close" id="about-close" type="button" aria-label="Cerrar información"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2 id="about-title">Un laboratorio para aprender.</h2><p id="about-description">Este Chat forma parte de la práctica 3.5. Las conversaciones se vinculan a una cookie de este navegador, sin crear una cuenta. La cookie dura 14 días; al borrarla o cambiar de navegador perderás el acceso al historial.</p><p>Utiliza nombres, preguntas y ejemplos ficticios. Evita información personal o privada.</p><p class="dialog-note">En esta etapa puedes preparar un borrador local. La conexión y el guardado se incorporan en los siguientes pasos.</p><button class="btn understood-button" id="about-understood" type="button">Entendido</button></dialog>
+  <dialog class="about-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title">¿Borrar conversación?</h2><p id="delete-name"></p>
+    <p id="delete-description">Se quitará de tu historial mediante un archivado. Sus datos se conservarán en el laboratorio. Una pregunta pendiente debe terminar antes de borrarla.</p>
+    <div class="delete-actions"><button class="btn" id="delete-cancel" type="button">Cancelar</button><button class="btn understood-button" id="delete-confirm" type="button">Borrar conversación</button></div>
+  </dialog>
   <noscript><div class="noscript-notice">Activa JavaScript para utilizar el Chat. Esta vista no realiza consultas sin JavaScript.</div></noscript>
 </body>
 </html>

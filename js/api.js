@@ -1,8 +1,10 @@
+import { browserToken } from "./browser-identity.js";
 const ALLOWED_ORIGIN = "https://alvaromm.app.n8n.cloud";
 const WEBHOOK_PATH = "/webhook/pc35-chat-demo";
 const DEFAULT_TIMEOUT_MS = 100_000;
 
 const MESSAGES = Object.freeze({
+  COOKIE_UNAVAILABLE: "Activa las cookies de este sitio para guardar tus conversaciones en este navegador.",
   SERVICE_DISABLED: "El servicio todavía no está habilitado.",
   ENDPOINT_NOT_CONFIGURED: "El servicio todavía no tiene una dirección configurada.",
   ENDPOINT_NOT_ALLOWED: "La dirección configurada para el servicio no es válida.",
@@ -31,6 +33,7 @@ const MESSAGES = Object.freeze({
 });
 
 const ACTIONS = Object.freeze({
+  eliminar_conversacion: { required: ["conversation_id"], optional: [] },
   crear_conversacion: { required: ["tema_id", "titulo"], optional: [] },
   listar_conversaciones: { required: [], optional: [] },
   obtener_mensajes: { required: ["conversation_id"], optional: ["limit", "cursor"] },
@@ -138,7 +141,7 @@ function responseError(status, body) {
 }
 
 /** Construction never calls the network; request() performs one POST at most. */
-export function createChatApi({ enabled = false, endpoint = "", timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+export function createChatApi({ enabled = false, endpoint = "", timeoutMs = DEFAULT_TIMEOUT_MS, getBrowserToken = browserToken } = {}) {
   async function request(payload) {
     // Check this first so an unconfigured, disabled app can be instantiated safely.
     if (enabled !== true) throw new ApiError("SERVICE_DISABLED");
@@ -147,7 +150,11 @@ export function createChatApi({ enabled = false, endpoint = "", timeoutMs = DEFA
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2_147_483_647) {
       throw new ApiError("INVALID_CONFIGURATION");
     }
-    const body = requestBody(payload);
+    const validated = JSON.parse(requestBody(payload));
+    let token;
+    try { token = getBrowserToken(); } catch { throw new ApiError("COOKIE_UNAVAILABLE"); }
+    if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) throw new ApiError("COOKIE_UNAVAILABLE");
+    const body = JSON.stringify({ ...validated, browser_token: token });
     const controller = new AbortController();
     let timedOut = false;
     const timer = setTimeout(() => {
