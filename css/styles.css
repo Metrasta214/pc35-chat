@@ -295,3 +295,11 @@ button:disabled { cursor: not-allowed; }
 .delete-conversation:hover { background: var(--accent-soft); color: var(--accent); }
 .delete-actions { display: flex; gap: .75rem; justify-content: flex-end; }
 .delete-actions .understood-button { width: auto; margin: 0; }
+
+/* Inicio contextual: el tema ya elegido deja espacio a una sugerencia. */
+.welcome-state.has-topic { max-width: 600px; }
+.welcome-state.has-topic .welcome-symbol { display: none; }
+.welcome-state.has-topic h2 { max-width: 24ch; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; }
+.topic-recommendation { padding: 1rem 1.15rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: .5rem; background: var(--surface); }
+.topic-recommendation p { margin: 0 0 .5rem; color: var(--muted); font-size: .8125rem; }
+.topic-recommendation blockquote { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.6; }

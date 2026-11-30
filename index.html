@@ -10,8 +10,8 @@
   <title>Chat contextual · Asistente académico TIC</title>
   <link rel="icon" href="./assets/favicon.svg?v=43" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX">
-  <link rel="stylesheet" href="./css/styles.css?v=44-usuarios">
-  <script type="module" src="./js/app.js?v=44-usuarios"></script>
+  <link rel="stylesheet" href="./css/styles.css?v=45-temas">
+  <script type="module" src="./js/app.js?v=45-temas"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -38,6 +38,7 @@
           <span class="welcome-symbol" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 5h20v17H15l-7 5v-5H6V5Z" stroke-linejoin="round"/><path d="M11 11h10M11 16h7" stroke-linecap="round"/></svg></span>
           <h2 id="empty-heading">¿Qué quieres aprender hoy?</h2><p class="welcome-copy" id="empty-description">Elige un tema para preparar una conversación y conectar tus ideas.</p>
           <div class="topic-preview" aria-label="Preparar una conversación por tema"><button class="btn topic-choice" type="button" data-topic="1">Inteligencia artificial</button><button class="btn topic-choice" type="button" data-topic="2">Redes</button><button class="btn topic-choice" type="button" data-topic="3">Programación</button><button class="btn topic-choice" type="button" data-topic="4">Bases de datos</button><button class="btn topic-choice" type="button" data-topic="5">IoT</button></div>
+          <div id="topic-recommendation" class="topic-recommendation" hidden><p>Una pregunta para empezar</p><blockquote id="suggested-question"></blockquote></div>
           <p class="preview-note" id="connection-hint">Vista local. Los borradores todavía no se guardan en el servicio.</p>
         </div>
         <div id="message-list" class="message-list" role="log" aria-label="Historial de mensajes" aria-live="polite" aria-relevant="additions" aria-busy="false" hidden></div>

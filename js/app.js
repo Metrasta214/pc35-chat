@@ -7,6 +7,13 @@ import { countCharacters } from './format.js';
 // Construction is inert. A disabled page never calls request() or creates a RID.
 export const chatApi = createChatApi(CHAT_CONFIG);
 const mounts = new WeakMap();
+const TOPIC_STARTERS = Object.freeze({
+  1: { heading: 'Descubre cómo aprende la IA.', question: '¿Cómo aprende una inteligencia artificial a partir de ejemplos?' },
+  2: { heading: 'Conecta tus ideas sobre redes.', question: '¿Cómo viaja un mensaje de un dispositivo a otro en una red?' },
+  3: { heading: 'Construye una idea con código.', question: '¿Cómo puedo usar una condición y un ciclo en un programa sencillo?' },
+  4: { heading: 'Dale estructura a tus datos.', question: '¿Cómo organizaría los libros y sus autores en una base de datos?' },
+  5: { heading: 'Imagina un objeto conectado.', question: '¿Cómo podría un sensor enviar sus mediciones a una aplicación?' },
+});
 
 /** Explicit dependencies let local checks mount the real app with a synthetic API. */
 export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG.enabled,
@@ -168,11 +175,22 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       else if (nearEnd) space.scrollTop = space.scrollHeight;
     }
     const active = state.conversations.find((item) => item.id === state.activeId);
+    const starter = active ? TOPIC_STARTERS[active.tema_id] : null;
+    find('.topic-preview').hidden = Boolean(active);
+    find('#connection-hint').hidden = Boolean(active);
+    find('#topic-recommendation').hidden = !starter;
+    find('#empty-state').classList.toggle('has-topic', Boolean(active));
     if (active) {
       ui.setConversation(active.titulo, `${topics.get(active.tema_id)} · Conversación de este navegador`);
-      find('#empty-heading').textContent = 'Empieza por una pregunta.';
-      find('#empty-description').textContent = `El historial de ${topics.get(active.tema_id)} está listo. Escribe una pregunta con datos ficticios.`;
-    } else ui.setConversation('Chat con contexto', 'Crea una conversación por tema para empezar.');
+      find('#empty-heading').textContent = starter.heading;
+      find('#empty-description').textContent = 'Puedes empezar por algo sencillo. Pregunta, explora y avanza a tu ritmo.';
+      find('#suggested-question').textContent = starter.question;
+    } else {
+      ui.setConversation('Chat con contexto', 'Crea una conversación por tema para empezar.');
+      find('#empty-heading').textContent = '¿Qué quieres aprender hoy?';
+      find('#empty-description').textContent = 'Elige un tema para preparar una conversación y conectar tus ideas.';
+      find('#suggested-question').textContent = '';
+    }
     find('#history-empty').textContent = 'Todavía no hay conversaciones. Crea la primera con datos ficticios.';
     find('#draft-status').textContent = state.pending ? 'Pregunta pendiente de confirmar'
       : active?.estado === 'archivada' ? 'Conversación archivada'
@@ -243,7 +261,12 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       localDraft = data;
       ui.setConversation(data.titulo, `${topics.get(topicId)} · Borrador local sin guardar`);
       find('#draft-status').textContent = 'Borrador local sin guardar';
-      find('#empty-heading').textContent = 'Tu borrador está listo.';
+      find('.topic-preview').hidden = true;
+      find('#connection-hint').hidden = true;
+      find('#empty-state').classList.add('has-topic');
+      find('#topic-recommendation').hidden = false;
+      find('#suggested-question').textContent = TOPIC_STARTERS[topicId].question;
+      find('#empty-heading').textContent = TOPIC_STARTERS[topicId].heading;
       find('#empty-description').textContent = `Escribe una pregunta sobre ${topics.get(topicId)}. Se conservará en esta vista mientras la mantengas abierta.`;
       setControls(null);
     }
