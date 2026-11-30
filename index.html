@@ -10,8 +10,8 @@
   <title>Chat contextual · Asistente académico TIC</title>
   <link rel="icon" href="./assets/favicon.svg?v=43" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/vendor/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX">
-  <link rel="stylesheet" href="./css/styles.css?v=45-temas">
-  <script type="module" src="./js/app.js?v=45-temas"></script>
+  <link rel="stylesheet" href="./css/styles.css?v=46-modelo">
+  <script type="module" src="./js/app.js?v=46-modelo"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -46,12 +46,18 @@
       </section>
       <section class="composer-area" aria-labelledby="question-label">
         <form id="question-form" novalidate>
-          <div class="composer-options"><p class="draft-status mb-0" id="draft-status">Prepara un borrador para empezar.</p><div><label for="integration">Integración</label><select class="form-select" id="integration" name="integracion"><option value="nativo">OpenAI nativo</option><option value="http">Responses API</option></select></div></div>
-          <fieldset id="composer-fields" disabled><label id="question-label" class="form-label" for="question">Tu pregunta</label><div class="composer-box"><textarea id="question" class="form-control" name="pregunta" rows="2" maxlength="4000" placeholder="¿Qué te gustaría comprender hoy?" aria-describedby="question-hint question-error connection-hint"></textarea><div class="composer-bottom"><span id="question-hint"><span id="question-count">0</span> / 2000 caracteres</span><button class="btn send-button" id="send-question" type="submit" disabled>Enviar</button></div></div><p id="question-error" class="field-error" role="alert" hidden></p></fieldset>
-          <p class="service-note" id="service-note">El envío se habilitará al conectar el servicio. Puedes preparar tu borrador.</p>
+          <div class="composer-options"><p class="draft-status mb-0" id="draft-status">Prepara un borrador para empezar.</p></div>
+          <fieldset id="composer-fields" disabled><label id="question-label" class="form-label" for="question">Tu pregunta</label><div class="composer-box"><textarea id="question" class="form-control" name="pregunta" rows="2" maxlength="4000" placeholder="¿Qué te gustaría comprender hoy?" aria-keyshortcuts="Enter" aria-describedby="question-hint question-error connection-hint"></textarea><div class="composer-bottom"><span id="question-hint"><span id="question-count">0</span> / 2000 caracteres</span><div class="composer-actions"><div class="model-picker">
+              <select id="integration" name="integracion" aria-label="Integración del servicio" hidden><option value="nativo">OpenAI nativo</option><option value="http">Responses API</option></select>
+              <button class="btn model-toggle" id="model-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="model-menu">Modelo <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="model-menu" id="model-menu" role="menu" aria-label="Modelo" hidden><p class="model-menu-heading">Modelo <span>gpt-4.1-mini</span></p>
+                <button class="model-option" type="button" role="menuitemradio" aria-checked="true" data-model="nativo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></svg><span>OpenAI nativo</span><span class="model-check" aria-hidden="true">✓</span></button>
+                <button class="model-option" type="button" role="menuitemradio" aria-checked="false" data-model="http"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/></svg><span>Responses API</span><span class="model-check" aria-hidden="true">✓</span></button>
+              </div></div><button class="btn send-button" id="send-question" type="submit" disabled>Enviar</button></div></div></div><p id="question-error" class="field-error" role="alert" hidden></p></fieldset>
+          <p class="keyboard-hint">Enter para enviar · Shift+Enter para un salto de línea</p><p class="service-note" id="service-note">El envío se habilitará al conectar el servicio. Puedes preparar tu borrador.</p>
         </form><p class="composer-caption">El asistente puede cometer errores. Contrasta lo aprendido con tus fuentes de clase.</p>
       </section>
-      <footer class="workspace-footer"><span>Chat contextual</span><span>Laboratorio académico</span></footer>
+      <footer class="workspace-footer"><strong>Álvaro Madrid Morales</strong><span>Tecnológico Nacional de México · campus Pachuca</span><span>Ingeniería en Tecnologías de la Información y Comunicaciones</span></footer>
     </main>
   </div>
   <dialog class="about-dialog new-dialog" id="new-dialog" aria-labelledby="new-title" aria-describedby="new-description">

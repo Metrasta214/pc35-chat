@@ -24,6 +24,41 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   const find = (selector) => root.querySelector(selector);
   const question = find('#question');
   const integration = find('#integration');
+  const modelToggle = find('#model-toggle');
+  const modelMenu = find('#model-menu');
+  const modelOptions = Array.from(root.querySelectorAll('[data-model]'));
+  function closeModelMenu({ focus = true } = {}) {
+    modelMenu.hidden = true;
+    modelToggle.setAttribute('aria-expanded', 'false');
+    if (focus) modelToggle.focus();
+  }
+  function updateModelPicker() {
+    const selected = integration.options[integration.selectedIndex]?.textContent || 'OpenAI nativo';
+    modelToggle.title = `Modelo: ${selected}`;
+    for (const option of modelOptions) option.setAttribute('aria-checked', String(option.dataset.model === integration.value));
+  }
+  modelToggle.addEventListener('click', () => {
+    if (integration.disabled) return;
+    if (!modelMenu.hidden) { closeModelMenu(); return; }
+    updateModelPicker();
+    modelMenu.hidden = false;
+    modelToggle.setAttribute('aria-expanded', 'true');
+    modelOptions.find(option => option.dataset.model === integration.value)?.focus();
+  });
+  for (const option of modelOptions) option.addEventListener('click', () => {
+    if (integration.disabled) return;
+    integration.value = option.dataset.model;
+    integration.dispatchEvent(new view.Event('change', { bubbles: true }));
+    updateModelPicker();
+    closeModelMenu();
+  });
+  modelMenu.addEventListener('keydown', event => {
+    const index = modelOptions.indexOf(root.activeElement);
+    if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); closeModelMenu({ focus: event.key === 'Escape' }); if (event.key === 'Tab') (event.shiftKey ? modelToggle : find('#send-question')).focus(); return; }
+    const next = event.key === 'ArrowDown' ? (index + 1) % modelOptions.length : event.key === 'ArrowUp' ? (index - 1 + modelOptions.length) % modelOptions.length : event.key === 'Home' ? 0 : event.key === 'End' ? modelOptions.length - 1 : null;
+    if (next !== null) { event.preventDefault(); modelOptions[next].focus(); }
+  });
+  root.addEventListener('click', event => { if (!modelMenu.hidden && !find('.model-picker').contains(event.target)) closeModelMenu({ focus: false }); });
   const fields = find('#composer-fields');
   const sendButton = find('#send-question');
   const newButton = find('#new-conversation');
@@ -86,6 +121,9 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     const active = state?.conversations.find((item) => item.id === state.activeId);
     fields.disabled = busy || (enabled ? !active : !localDraft);
     integration.disabled = busy;
+    modelToggle.disabled = busy || fields.disabled;
+    updateModelPicker();
+    if (busy) closeModelMenu({ focus: false });
     sendButton.disabled = !enabled || fields.disabled || !questionIsValid() ||
       Boolean(state?.pending) || active?.estado === 'archivada';
     newButton.disabled = busy;
@@ -309,7 +347,13 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
 
   question.addEventListener('input', () => { updateCount(); saveDraft(); validateQuestion({ announce: false }); setControls(lastState); });
   question.addEventListener('blur', () => validateQuestion());
-  integration.addEventListener('change', () => saveDraft());
+  question.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (event.repeat || sendButton.disabled) return;
+    find('#question-form').requestSubmit(sendButton);
+  });
+  integration.addEventListener('change', () => { saveDraft(); updateModelPicker(); });
   find('#error-dismiss').addEventListener('click', () => {
     ui.setError('');
     if (!fields.disabled) question.focus();
