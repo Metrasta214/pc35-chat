@@ -71,6 +71,10 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   const questionError = find('#question-error');
   const sidebar = find('#chat-sidebar');
   const historyToggle = find('#history-toggle');
+  const historyClose = find('#history-close');
+  const historyBackdrop = find('#history-backdrop');
+  const drawerMain = find('#contenido');
+  const institutionBar = find('.institution-bar');
   const pendingNotice = find('#pending-notice');
   const recoverButton = find('#recover-request');
   const topics = new Map(Array.from(newTopic.options).filter((item) => item.value)
@@ -90,9 +94,35 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   let controller;
 
   function setSidebar(open) {
-    if (!open && sidebar.contains(root.activeElement)) historyToggle.focus();
-    sidebar.hidden = !open;
-    historyToggle.setAttribute('aria-expanded', String(open));
+    const isMobile = mobile.matches;
+    const wasOpen = sidebar.classList.contains('is-open');
+    const showDrawer = isMobile && open;
+    sidebar.hidden = false;
+    drawerMain.inert = showDrawer;
+    institutionBar.inert = showDrawer;
+    sidebar.classList.toggle('is-open', showDrawer);
+    historyBackdrop.hidden = !showDrawer;
+    historyToggle.setAttribute('aria-expanded', String(showDrawer));
+    if (showDrawer) {
+      closeModelMenu({ focus: false });
+      sidebar.inert = false;
+      sidebar.removeAttribute('aria-hidden');
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      historyClose.focus({ preventScroll: true });
+    } else {
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+      if (isMobile) {
+        if (wasOpen || sidebar.contains(root.activeElement)) historyToggle.focus({ preventScroll: true });
+        sidebar.inert = true;
+        sidebar.setAttribute('aria-hidden', 'true');
+      } else {
+        sidebar.inert = false;
+        sidebar.removeAttribute('aria-hidden');
+        if (root.activeElement === historyClose) newButton.focus({ preventScroll: true });
+      }
+    }
   }
   function returnFocus(element) {
     (element.getClientRects().length && !element.disabled ? element : historyToggle).focus();
@@ -244,7 +274,18 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
 
   controller = createChatController({ api, storage, uuid, onState: render });
   setSidebar(!mobile.matches);
-  historyToggle.addEventListener('click', () => setSidebar(sidebar.hidden));
+  historyToggle.addEventListener('click', () => setSidebar(!sidebar.classList.contains('is-open')));
+  historyClose.addEventListener('click', () => setSidebar(false));
+  historyBackdrop.addEventListener('click', () => setSidebar(false));
+  root.addEventListener('keydown', event => {
+    if (!mobile.matches || !sidebar.classList.contains('is-open') || root.querySelector('dialog[open]')) return;
+    if (event.key === 'Escape') { event.preventDefault(); setSidebar(false); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(sidebar.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(el => el.getClientRects().length);
+    const first = focusable[0], last = focusable.at(-1);
+    if (event.shiftKey && (root.activeElement === first || !sidebar.contains(root.activeElement))) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && (root.activeElement === last || !sidebar.contains(root.activeElement))) { event.preventDefault(); first?.focus(); }
+  });
   mobile.addEventListener('change', () => setSidebar(!mobile.matches));
 
   const about = find('#about-dialog');
@@ -392,7 +433,6 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   if (enabled) {
     newSubmit.textContent = 'Crear conversación';
     find('#new-description').textContent = 'Crea una conversación para este navegador con datos ficticios. Cada conversación conserva su propio borrador en esta vista.';
-    find('#service-note').textContent = 'La respuesta aparecerá después de confirmar su guardado en el servicio.';
     find('#connection-hint').textContent = 'El historial se vincula a una cookie de este navegador durante 14 días. Si la borras, perderás el acceso.';
     find('#about-dialog .dialog-note').textContent = 'Las preguntas se envían al servicio de la práctica. Si no se confirma una respuesta, consulta su estado antes de repetirla.';
   } else {
