@@ -4,6 +4,7 @@ import { createChatController } from './chat-controller.js?v=44';
 import { createChatUI } from './chat-ui.js?v=47';
 import { countCharacters } from './format.js';
 import { filterConversations, exportConversation } from './chat-tools.js?v=50';
+import { browserToken as syncBrowserSession } from './browser-identity.js?v=52';
 
 // Construction is inert. A disabled page never calls request() or creates a RID.
 export const chatApi = createChatApi(CHAT_CONFIG);
@@ -23,6 +24,12 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   if (mounts.has(root)) return mounts.get(root);
   const doc = root.ownerDocument ?? root;
   const view = doc.defaultView;
+  if (enabled && api === chatApi) {
+    try { syncBrowserSession({ doc, crypto: view.crypto }); } catch { /* Transport reports unavailable cookies. */ }
+  }
+  let historyChannel = typeof view.BroadcastChannel === 'function' ? new view.BroadcastChannel('pc35-history-updates') : null;
+  view.addEventListener('pagehide', () => { historyChannel?.close(); historyChannel = null; });
+  view.addEventListener('pageshow', event => { if (event.persisted && typeof view.BroadcastChannel === 'function') historyChannel = new view.BroadcastChannel('pc35-history-updates'); });
   const find = (selector) => root.querySelector(selector);
   const question = find('#question');
   const integration = find('#integration');
@@ -258,6 +265,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       } else knownPending.delete(state.activeId);
     }
     if (renderedConversations !== state.conversations) {
+      if (renderedConversations !== undefined) historyChannel?.postMessage({ type: 'history.changed' });
       renderHistory(state);
     } else {
       for (const button of root.querySelectorAll('.conversation-button')) {
@@ -268,6 +276,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       }
     }
     if (renderedMessages !== state.messages) {
+      if (renderedMessages !== undefined) historyChannel?.postMessage({ type: 'history.changed' });
       const space = find('#conversation-space');
       const nearEnd = space.scrollHeight - space.scrollTop - space.clientHeight < 100;
       ui.renderMessages(state.messages);
