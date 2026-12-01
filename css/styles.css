@@ -381,8 +381,11 @@ button:disabled { cursor: not-allowed; }
 .project-links a:hover { background: var(--accent-soft); text-decoration: underline; }
 .toolbar-actions, .conversation-tools { display: flex; align-items: center; gap: .5rem; }
 .toolbar-actions { flex-wrap: wrap; }
+.chat-toolbar .conversation-heading { flex: 1 1 18rem; }
+.toolbar-actions { flex: 0 1 auto; min-width: 0; }
 .tools-status { flex-shrink: 0; margin: .5rem 2rem 0; color: var(--accent); font-size: .8rem; }
 @media(max-width:767.98px) {
+  .chat-toolbar .conversation-heading { flex-basis: 100%; }
   .toolbar-actions { margin-left: auto; gap: .4rem; }
   .conversation-tools { gap: .25rem; }
   .conversation-tools .action-label, .history-toggle > span { display: none; }
