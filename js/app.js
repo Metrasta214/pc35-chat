@@ -3,7 +3,7 @@ import { createChatApi } from './api.js?v=44';
 import { createChatController } from './chat-controller.js?v=44';
 import { createChatUI } from './chat-ui.js?v=47';
 import { countCharacters } from './format.js';
-import { filterConversations, exportConversation } from './chat-tools.js?v=50';
+import { filterConversations } from './chat-tools.js?v=50';
 import { browserToken as syncBrowserSession } from './browser-identity.js?v=52';
 
 // Construction is inert. A disabled page never calls request() or creates a RID.
@@ -24,6 +24,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   if (mounts.has(root)) return mounts.get(root);
   const doc = root.ownerDocument ?? root;
   const view = doc.defaultView;
+  let exporting = false;
   if (enabled && api === chatApi) {
     try { syncBrowserSession({ doc, crypto: view.crypto }); } catch { /* Transport reports unavailable cookies. */ }
   }
@@ -202,7 +203,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     refreshHistory.disabled = !enabled || busy;
     find('#conversation-tools').hidden = !active;
     copyIdButton.disabled = busy || !active;
-    exportButton.disabled = busy || !active || !state?.messages.length;
+    exportButton.disabled = exporting || busy || !active || !state?.messages.length;
     pendingNotice.hidden = !state?.pending;
     find('#question-form').setAttribute('aria-busy', String(busy));
     newForm.setAttribute('aria-busy', String(busy));
@@ -333,19 +334,26 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     try { await view.navigator.clipboard.writeText(id); if (controller.state.activeId === id) announceTools('ID de la conversación copiado.'); }
     catch { announceTools('No se pudo copiar el ID. Intenta de nuevo desde una conexión HTTPS.'); }
   });
-  exportButton.addEventListener('click', () => {
+  exportButton.addEventListener('click', async () => {
     const state = controller.state;
-    if (state.busy || !state.activeId || !state.messages.length) return;
+    if (exporting || state.busy || !state.activeId || !state.messages.length) return;
+    exporting = true; exportButton.disabled = true; exportButton.setAttribute('aria-busy', 'true');
+    const label = exportButton.querySelector('.action-label');
+    label.textContent = 'Preparando PDF…'; announceTools('Preparando el PDF con todos los mensajes guardados…');
     let url;
     try {
       const active = state.conversations.find(item => item.id === state.activeId);
-      const file = exportConversation(active, state.messages, topics.get(active.tema_id));
-      url = view.URL.createObjectURL(new view.Blob([file.content], { type: 'text/markdown;charset=utf-8' }));
+      const { exportConversationPdf } = await import('./conversation-pdf.js?v=53');
+      const file = await exportConversationPdf(active, state.messages, topics.get(active.tema_id));
+      url = view.URL.createObjectURL(new view.Blob([file.content], { type: 'application/pdf' }));
       const link = doc.createElement('a'); link.href = url; link.download = file.filename; link.hidden = true;
       doc.body.append(link); link.click(); link.remove();
-      announceTools('Descarga iniciada. Incluye los mensajes guardados de esta conversación.');
-    } catch { announceTools('No se pudo exportar la conversación. Actualiza el historial e intenta de nuevo.'); }
-    finally { if (url) view.setTimeout(() => view.URL.revokeObjectURL(url), 1000); }
+      announceTools('PDF descargado: ' + file.filename + '. Incluye ' + state.messages.length + ' mensajes guardados.');
+    } catch { announceTools('No se pudo preparar el PDF. Revisa la conexión, actualiza el historial e intenta de nuevo.'); }
+    finally {
+      exporting = false; label.textContent = 'Exportar PDF'; exportButton.removeAttribute('aria-busy'); setControls(controller.state);
+      if (url) view.setTimeout(() => view.URL.revokeObjectURL(url), 30_000);
+    }
   });
   setSidebar(!mobile.matches);
   historyToggle.addEventListener('click', () => setSidebar(!sidebar.classList.contains('is-open')));

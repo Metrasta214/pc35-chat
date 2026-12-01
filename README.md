@@ -10,7 +10,7 @@ Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). 
 
 La actualización50 adapta funciones observadas en la [referencia de Neffex010](https://github.com/Neffex010/pc35-chat), con implementación propia y el diseño blanco/azul del proyecto. La búsqueda filtra títulos y temas sin distinguir acentos o mayúsculas; no cambia la conversación activa ni borra el borrador. Limpiar o Escape restaura la lista. Actualizar vuelve a consultar el historial y conserva la selección y el borrador, sin reenviar preguntas pendientes.
 
-Copiar ID copia únicamente el UUID de la conversación activa. Exportar descarga un archivo `.md` construido desde los mensajes guardados en orden, conservando código y sangría. No incluye borradores, cookies ni credenciales. Solo aparece habilitado con historial cargado. La descarga es local y no se sube a ningún servicio. Los enlaces Monitor y Repositorio abren los recursos propios del proyecto.
+Copiar ID copia únicamente el UUID de la conversación activa. Exportar PDF descarga un archivo `.pdf` real desde todos los mensajes guardados de la conversación activa, ordenados por fecha/ID. Incluye título, tema, fechas UTC, roles y páginas numeradas; presenta código monoespaciado con sangría, ajuste de líneas largas y continuación entre páginas. No incluye borradores, cookies ni credenciales. Solo aparece habilitado con historial cargado. La descarga es local y no se sube a ningún servicio. Los enlaces Monitor y Repositorio abren los recursos propios del proyecto.
 
 La apariencia inicial es Claro, con blanco y azul. Oscuro y Sistema son opciones voluntarias; se recuerda únicamente esa preferencia en `pc35.appearance.v1` de localStorage. El historial sigue dependiendo de la cookie del navegador y la validación del servidor. Atajos: Ctrl/Cmd+K abre la búsqueda; Ctrl/Cmd+Shift+O prepara una conversación nueva. El redactor crece con el texto hasta24% de la altura de pantalla.
 
@@ -80,3 +80,9 @@ El29nov2026 el recorrido de navegador aprobó19 comprobaciones de integración s
 ## Sincronización con el Monitor (actualización52)
 
 La cookie original se conserva y se sincroniza con `pc35_browser_shared_v1` (Path=/, Secure, SameSite=Strict, 14 días) para los dos sitios del mismo origen. `monitor-session.html` permite migrar sesiones existentes al abrir el Monitor sin copiar tokens. No envía la capacidad por postMessage. BroadcastChannel avisa de cambios sin incluir mensajes, identificadores ni secretos. Borrar solo una de las dos cookies permite recuperar la misma sesión desde la otra; para cerrar ese acceso se deben borrar ambas o los datos del sitio.
+
+## Exportación PDF (actualización53)
+
+Se genera localmente con jsPDF4.2.1 y fuentes Noto embebidas, cargados al exportar desde assets/vendor/pdf. No se envían conversaciones a un servicio de PDF ni se genera una nueva respuesta. Los recursos públicos se consultan sin cookies. Se validan identidad de conversación, orden y duplicados antes de exportar; se excluye el borrador. La CSP admite self para cargar esas tipografías. El botón informa preparación, evita dobles descargas y permite reintentar tras un fallo. Los símbolos sin glifo se representan explícitamente como [U+XXXX], con una nota en el documento.
+
+Dependencias oficiales y licencias: [jsPDF](https://github.com/parallax/jsPDF/releases/tag/v4.2.1), MIT; [Noto](https://github.com/notofonts/noto-fonts), SIL OFL. Sus bytes, fuentes y SHA256 están fijados en assets/vendor/pdf/MANIFEST.json. No se ejecuta HTML de los mensajes para crear el PDF.
