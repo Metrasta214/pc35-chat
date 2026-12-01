@@ -6,6 +6,14 @@ El servicio DEMO está habilitado con autorización del usuario. El Chat utiliza
 
 Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). Las rutas `../evidencias/`, `../frontend_checks/` y las referencias al backend/n8n describen el workspace de la práctica; esos archivos de verificación no se publican en este repositorio.
 
+## Herramientas del historial
+
+La actualización50 adapta funciones observadas en la [referencia de Neffex010](https://github.com/Neffex010/pc35-chat), con implementación propia y el diseño blanco/azul del proyecto. La búsqueda filtra títulos y temas sin distinguir acentos o mayúsculas; no cambia la conversación activa ni borra el borrador. Limpiar o Escape restaura la lista. Actualizar vuelve a consultar el historial y conserva la selección y el borrador, sin reenviar preguntas pendientes.
+
+Copiar ID copia únicamente el UUID de la conversación activa. Exportar descarga un archivo `.md` construido desde los mensajes guardados en orden, conservando código y sangría. No incluye borradores, cookies ni credenciales. Solo aparece habilitado con historial cargado. La descarga es local y no se sube a ningún servicio. Los enlaces Monitor y Repositorio abren los recursos propios del proyecto.
+
+La apariencia inicial es Claro, con blanco y azul. Oscuro y Sistema son opciones voluntarias; se recuerda únicamente esa preferencia en `pc35.appearance.v1` de localStorage. El historial sigue dependiendo de la cookie del navegador y la validación del servidor. Atajos: Ctrl/Cmd+K abre la búsqueda; Ctrl/Cmd+Shift+O prepara una conversación nueva. El redactor crece con el texto hasta24% de la altura de pantalla.
+
 ## Archivos
 
 | Archivo | Función |
@@ -19,6 +27,8 @@ Repositorio: [Metrasta214/pc35-chat](https://github.com/Metrasta214/pc35-chat). 
 | `js/chat-controller.js` | CRUD, exclusión de doble envío, RID persistido antes de POST y recuperación sin generar de nuevo |
 | `js/chat-ui.js` | Presentación segura de conversaciones, mensajes por rol, carga, errores y selección |
 | `js/format.js` | Orden UTC con microsegundos/ID, hora local y límites Unicode |
+| `js/chat-tools.js` | Filtro local y exportación Markdown desde el historial guardado |
+| `js/appearance.js` | Apariencia opcional, aplicada antes del primer pintado |
 | `assets/favicon.svg` | Identidad reutilizada de la práctica 3.4 |
 | `assets/vendor/` | Bootstrap 5.3.9 local, checksum y licencia |
 | `.gitignore`, `.nojekyll` | Exclusiones y preparación para GitHub Pages |

@@ -361,3 +361,61 @@ button:disabled { cursor: not-allowed; }
   .sidebar .conversation-nav { flex: 1; min-height: 0; overflow-y: auto; margin-top: 1.25rem; overscroll-behavior: contain; }
   .sidebar .sidebar-bottom { flex-shrink: 0; }
 }
+
+/* Herramientas del historial: las mismas superficies blancas y controles azules. */
+.history-search { position: relative; margin-top: 1rem; flex-shrink: 0; }
+.history-search .form-control { min-height: 44px; padding-right: 2.8rem; border-color: var(--line-strong); background: var(--surface); font-size: .8125rem; }
+.history-search input::-webkit-search-cancel-button { display: none; }
+.history-search .btn { position: absolute; right: 0; top: 0; min-width: 44px; padding: 0; color: var(--muted); font-size: 1.4rem; }
+.history-search .btn:hover { color: var(--accent); background: var(--accent-soft); }
+.search-status { margin: .25rem .25rem 0; color: var(--muted); font-size: .75rem; }
+.search-status:empty { display: none; }
+.conversation-nav { margin-top: .75rem; }
+.history-utilities { display: flex; align-items: center; gap: .5rem; }
+.utility-button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-width: 44px; padding: .4rem .65rem; border: 1px solid var(--line); color: var(--accent); font-size: .8125rem; }
+.utility-button:hover { color: var(--accent-hover); background: var(--accent-soft); border-color: var(--accent-line); }
+.utility-button:disabled { color: var(--muted); opacity: .55; }
+.history-utilities .form-select { flex: 1; min-width: 0; min-height: 44px; border-color: var(--line); background-color: var(--surface); font-size: .8125rem; }
+.project-links { display: flex; align-items: center; gap: .5rem; margin-top: .25rem; }
+.project-links a { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: .5rem; color: var(--accent); font-size: .8125rem; text-decoration: none; }
+.project-links a:hover { background: var(--accent-soft); text-decoration: underline; }
+.toolbar-actions, .conversation-tools { display: flex; align-items: center; gap: .5rem; }
+.toolbar-actions { flex-wrap: wrap; }
+.tools-status { flex-shrink: 0; margin: .5rem 2rem 0; color: var(--accent); font-size: .8rem; }
+@media(max-width:767.98px) {
+  .toolbar-actions { margin-left: auto; gap: .4rem; }
+  .conversation-tools { gap: .25rem; }
+  .conversation-tools .action-label, .history-toggle > span { display: none; }
+  .history-toggle { min-width: 44px; }
+  .toolbar-actions .connection-status { margin-left: 0; padding-inline: .5rem; font-size: .6875rem; }
+  .conversation-tools .utility-button { padding: .4rem; }
+  .tools-status { margin-inline: 1rem; font-size: .75rem; }
+  .sidebar .conversation-nav { margin-top: .75rem; }
+}
+
+/* Apariencia oscura opcional; el modo inicial conserva blanco y azul. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf2fa; --muted: #b0bdd0; --paper: #141c29; --surface: #1b2637;
+  --line: #35445b; --line-strong: #52647f; --navy: #1b2637; --navy-hover: #27364c;
+  --navy-active: #263f60; --navy-line: #35445b; --navy-text: #edf2fa; --navy-muted: #b0bdd0;
+  --accent: #8cb8ff; --accent-hover: #b8d3ff; --accent-soft: #263f60; --accent-line: #547db6;
+  --focus: #92bdff; --notice: #233248; --danger: #ffb4a5; --danger-soft: #432823;
+  --shadow: 0 1px 2px rgb(0 0 0 / .15), 0 4px 14px rgb(0 0 0 / .12);
+}
+:root[data-theme="dark"] .new-conversation,
+:root[data-theme="dark"] .send-button,
+:root[data-theme="dark"] .understood-button { background: #2358a6; border-color: #2358a6; color: #fff; }
+:root[data-theme="dark"] .new-conversation:not(:disabled):hover,
+:root[data-theme="dark"] .send-button:not(:disabled):hover,
+:root[data-theme="dark"] .understood-button:hover { background: #2d68c0; border-color: #2d68c0; }
+:root[data-theme="dark"] .send-button:disabled,
+:root[data-theme="dark"] fieldset:disabled .send-button,
+:root[data-theme="dark"] .new-conversation:disabled { background: #29374b; border-color: #35445b; color: #b0bdd0; }
+:root[data-theme="dark"] .workspace-footer { background: #2358a6; border-color: #2358a6; }
+:root[data-theme="dark"] .inline-code,
+:root[data-theme="dark"] .code-pre { background: var(--paper); }
+:root[data-theme="dark"] .error-banner,
+:root[data-theme="dark"] .error-dismiss { color: #ffd8cf; border-color: #936052; }
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] .composer-box textarea::placeholder { color: #a0aec1; }

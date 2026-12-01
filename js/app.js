@@ -3,6 +3,7 @@ import { createChatApi } from './api.js?v=44';
 import { createChatController } from './chat-controller.js?v=44';
 import { createChatUI } from './chat-ui.js?v=47';
 import { countCharacters } from './format.js';
+import { filterConversations, exportConversation } from './chat-tools.js?v=50';
 
 // Construction is inert. A disabled page never calls request() or creates a RID.
 export const chatApi = createChatApi(CHAT_CONFIG);
@@ -20,7 +21,8 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   api = chatApi, storage, uuid } = {}) {
   if (!root || typeof root.querySelector !== 'function') throw new TypeError('Se requiere el documento del Chat.');
   if (mounts.has(root)) return mounts.get(root);
-  const view = (root.ownerDocument ?? root).defaultView;
+  const doc = root.ownerDocument ?? root;
+  const view = doc.defaultView;
   const find = (selector) => root.querySelector(selector);
   const question = find('#question');
   const integration = find('#integration');
@@ -77,6 +79,11 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   const institutionBar = find('.institution-bar');
   const pendingNotice = find('#pending-notice');
   const recoverButton = find('#recover-request');
+  const historySearch = find('#history-search');
+  const clearSearch = find('#clear-search');
+  const refreshHistory = find('#refresh-history');
+  const exportButton = find('#export-conversation');
+  const copyIdButton = find('#copy-conversation-id');
   const topics = new Map(Array.from(newTopic.options).filter((item) => item.value)
     .map((item) => [Number(item.value), item.textContent]));
   const mobile = view.matchMedia('(max-width: 767.98px)');
@@ -92,6 +99,31 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   let opener = newButton;
   let prepared = false;
   let controller;
+  let toolsTimer;
+
+  function announceTools(message = '') {
+    view.clearTimeout(toolsTimer);
+    find('#tools-status').textContent = message;
+    find('#tools-status').hidden = !message;
+    if (message) toolsTimer = view.setTimeout(() => announceTools(), 5000);
+  }
+  function resizeQuestion() {
+    question.style.height = 'auto';
+    question.style.height = Math.max(54, Math.min(question.scrollHeight, view.innerHeight * .24)) + 'px';
+  }
+  function renderHistory(state) {
+    const all = state?.conversations || [];
+    const rows = filterConversations(all, historySearch.value, topics);
+    const focusedId = root.activeElement?.dataset?.conversationId;
+    ui.renderConversations(rows, state?.activeId || null);
+    renderedConversations = all;
+    const searching = Boolean(historySearch.value.trim());
+    clearSearch.hidden = !historySearch.value;
+    find('#search-status').textContent = searching ? `${rows.length} de ${all.length} conversaciones` : '';
+    find('#history-empty').textContent = searching ? 'No hay coincidencias. Prueba otro título o tema, o limpia la búsqueda.'
+      : 'Todavía no hay conversaciones. Crea la primera con datos ficticios.';
+    if (focusedId) Array.from(root.querySelectorAll('.conversation-button')).find(button => button.dataset.conversationId === focusedId)?.focus();
+  }
 
   function setSidebar(open) {
     const isMobile = mobile.matches;
@@ -160,6 +192,10 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     for (const button of root.querySelectorAll('[data-topic], .conversation-button, .delete-conversation')) button.disabled = busy;
     for (const element of [newSubmit, newTopic, newName, find('#new-close')]) element.disabled = busy;
     recoverButton.disabled = busy || !state?.pending;
+    refreshHistory.disabled = !enabled || busy;
+    find('#conversation-tools').hidden = !active;
+    copyIdButton.disabled = busy || !active;
+    exportButton.disabled = busy || !active || !state?.messages.length;
     pendingNotice.hidden = !state?.pending;
     find('#question-form').setAttribute('aria-busy', String(busy));
     newForm.setAttribute('aria-busy', String(busy));
@@ -175,6 +211,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       questionError.textContent = '';
       question.removeAttribute('aria-invalid');
       updateCount();
+      resizeQuestion();
     }
     submitted.delete(id);
     setControls(lastState);
@@ -210,6 +247,8 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       questionError.hidden = true;
       question.removeAttribute('aria-invalid');
       updateCount();
+      resizeQuestion();
+      announceTools();
     }
     if (state.activeId) {
       if (state.pending) {
@@ -219,13 +258,7 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       } else knownPending.delete(state.activeId);
     }
     if (renderedConversations !== state.conversations) {
-      const focusedId = root.activeElement?.dataset?.conversationId;
-      ui.renderConversations(state.conversations, state.activeId);
-      renderedConversations = state.conversations;
-      if (focusedId) {
-        Array.from(root.querySelectorAll('.conversation-button'))
-          .find((button) => button.dataset.conversationId === focusedId)?.focus();
-      }
+      renderHistory(state);
     } else {
       for (const button of root.querySelectorAll('.conversation-button')) {
         const selected = button.dataset.conversationId === state.activeId;
@@ -259,7 +292,6 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
       find('#empty-description').textContent = 'Elige un tema para preparar una conversación y conectar tus ideas.';
       find('#suggested-question').textContent = '';
     }
-    find('#history-empty').textContent = 'Todavía no hay conversaciones. Crea la primera con datos ficticios.';
     find('#draft-status').textContent = state.pending ? 'Pregunta pendiente de confirmar'
       : active?.estado === 'archivada' ? 'Conversación archivada'
         : active ? 'Borrador solo en esta vista' : 'Crea una conversación para empezar.';
@@ -273,6 +305,39 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
   }
 
   controller = createChatController({ api, storage, uuid, onState: render });
+  historySearch.addEventListener('input', () => { renderHistory(lastState); setControls(lastState); });
+  clearSearch.addEventListener('click', () => { historySearch.value = ''; renderHistory(lastState); setControls(lastState); historySearch.focus(); });
+  historySearch.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && historySearch.value) { event.preventDefault(); event.stopPropagation(); clearSearch.click(); }
+  });
+  refreshHistory.addEventListener('click', async () => {
+    if (!enabled || controller.state.busy) return;
+    saveDraft();
+    const expected = knownPending.get(controller.state.activeId);
+    const success = await controller.init();
+    if (success) { clearConfirmedDraft(controller.state.activeId, expected); announceTools('Historial actualizado. Tu borrador se conserva.'); }
+    else announceFailure();
+  });
+  copyIdButton.addEventListener('click', async () => {
+    const id = controller.state.activeId;
+    if (!id || controller.state.busy) return;
+    try { await view.navigator.clipboard.writeText(id); if (controller.state.activeId === id) announceTools('ID de la conversación copiado.'); }
+    catch { announceTools('No se pudo copiar el ID. Intenta de nuevo desde una conexión HTTPS.'); }
+  });
+  exportButton.addEventListener('click', () => {
+    const state = controller.state;
+    if (state.busy || !state.activeId || !state.messages.length) return;
+    let url;
+    try {
+      const active = state.conversations.find(item => item.id === state.activeId);
+      const file = exportConversation(active, state.messages, topics.get(active.tema_id));
+      url = view.URL.createObjectURL(new view.Blob([file.content], { type: 'text/markdown;charset=utf-8' }));
+      const link = doc.createElement('a'); link.href = url; link.download = file.filename; link.hidden = true;
+      doc.body.append(link); link.click(); link.remove();
+      announceTools('Descarga iniciada. Incluye los mensajes guardados de esta conversación.');
+    } catch { announceTools('No se pudo exportar la conversación. Actualiza el historial e intenta de nuevo.'); }
+    finally { if (url) view.setTimeout(() => view.URL.revokeObjectURL(url), 1000); }
+  });
   setSidebar(!mobile.matches);
   historyToggle.addEventListener('click', () => setSidebar(!sidebar.classList.contains('is-open')));
   historyClose.addEventListener('click', () => setSidebar(false));
@@ -308,6 +373,15 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     newTopic.focus();
   }
   newButton.addEventListener('click', (event) => openDraft(event.currentTarget));
+  root.addEventListener('keydown', event => {
+    if (event.isComposing || event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey || root.querySelector('dialog[open]')) return;
+    if (event.key.toLowerCase() === 'k' && !event.shiftKey) {
+      event.preventDefault(); if (mobile.matches) setSidebar(true); historySearch.focus(); historySearch.select();
+    } else if (event.key.toLowerCase() === 'o' && event.shiftKey && !controller.state.busy) {
+      event.preventDefault(); openDraft(newButton);
+    }
+  });
+  newButton.setAttribute('aria-keyshortcuts', 'Control+Shift+o Meta+Shift+o');
   for (const button of root.querySelectorAll('[data-topic]')) {
     button.addEventListener('click', () => openDraft(button, button.dataset.topic));
   }
@@ -386,7 +460,8 @@ export function mountChatApp({ root = globalThis.document, enabled = CHAT_CONFIG
     }
   });
 
-  question.addEventListener('input', () => { updateCount(); saveDraft(); validateQuestion({ announce: false }); setControls(lastState); });
+  question.addEventListener('input', () => { updateCount(); resizeQuestion(); saveDraft(); validateQuestion({ announce: false }); setControls(lastState); });
+  view.addEventListener('resize', resizeQuestion);
   question.addEventListener('blur', () => validateQuestion());
   question.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
